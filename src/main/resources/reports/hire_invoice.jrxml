@@ -1,0 +1,226 @@
+<!-- Created with JasperReports 7.0.3 -->
+<jasperReport name="hire_invoice" language="java" pageWidth="480" pageHeight="680" columnWidth="440" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b1b2c3d4-2001-4000-8000-000000000001">
+	<parameter name="INVOICE_ID" class="java.lang.String">
+		<defaultValueExpression><![CDATA["INV001"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="COMPANY_NAME" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Vidanage Transport"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="COMPANY_ADDRESS" class="java.lang.String">
+		<defaultValueExpression><![CDATA["No. 88, High Level Road, Maharagama, Colombo"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="COMPANY_CONTACT" class="java.lang.String">
+		<defaultValueExpression><![CDATA["011-2854120"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="INVOICE_FOOTER" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Thank you for travelling with Vidanage Transport!"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CURRENCY" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Rs."]]></defaultValueExpression>
+	</parameter>
+	<query language="sql"><![CDATA[
+		SELECT i.invoice_id,
+		       DATE_FORMAT(i.issue_date, '%Y-%m-%d %H:%i') AS issue_date,
+		       h.agreement_id,
+		       b.booking_id,
+		       c.name AS customer_name,
+		       c.phone AS customer_phone,
+		       c.nic_or_passport AS customer_nic,
+		       CONCAT(v.reg_number, ' - ', v.make_model, ' (', vc.name, ')') AS vehicle_info,
+		       COALESCE(d.name, 'Self-Drive') AS driver_name,
+		       DATE_FORMAT(b.pickup_datetime, '%Y-%m-%d %H:%i') AS pickup_dt,
+		       DATE_FORMAT(h.actual_return_datetime, '%Y-%m-%d %H:%i') AS return_dt,
+		       h.start_meter,
+		       h.end_meter,
+		       GREATEST(0, COALESCE(h.end_meter - h.start_meter, 0)) AS km_driven,
+		       h.extra_hours,
+		       i.rental_charge,
+		       i.distance_charge,
+		       i.driver_charge,
+		       i.extra_hour_charge,
+		       i.extra_charges,
+		       i.damage_charge,
+		       i.discount_amount,
+		       i.total_amount,
+		       i.paid_amount,
+		       i.balance
+		FROM invoices i
+		JOIN hire_agreements h ON i.agreement_id = h.agreement_id
+		JOIN bookings b ON h.booking_id = b.booking_id
+		JOIN customers c ON b.customer_id = c.customer_id
+		JOIN vehicles v ON b.vehicle_id = v.vehicle_id
+		JOIN vehicle_categories vc ON v.category_id = vc.category_id
+		LEFT JOIN drivers d ON b.driver_id = d.driver_id
+		WHERE i.invoice_id = $P{INVOICE_ID}
+	]]></query>
+	<field name="invoice_id" class="java.lang.String"/>
+	<field name="issue_date" class="java.lang.String"/>
+	<field name="agreement_id" class="java.lang.String"/>
+	<field name="booking_id" class="java.lang.String"/>
+	<field name="customer_name" class="java.lang.String"/>
+	<field name="customer_phone" class="java.lang.String"/>
+	<field name="customer_nic" class="java.lang.String"/>
+	<field name="vehicle_info" class="java.lang.String"/>
+	<field name="driver_name" class="java.lang.String"/>
+	<field name="pickup_dt" class="java.lang.String"/>
+	<field name="return_dt" class="java.lang.String"/>
+	<field name="start_meter" class="java.lang.Integer"/>
+	<field name="end_meter" class="java.lang.Integer"/>
+	<field name="km_driven" class="java.lang.Long"/>
+	<field name="extra_hours" class="java.math.BigDecimal"/>
+	<field name="rental_charge" class="java.math.BigDecimal"/>
+	<field name="distance_charge" class="java.math.BigDecimal"/>
+	<field name="driver_charge" class="java.math.BigDecimal"/>
+	<field name="extra_hour_charge" class="java.math.BigDecimal"/>
+	<field name="extra_charges" class="java.math.BigDecimal"/>
+	<field name="damage_charge" class="java.math.BigDecimal"/>
+	<field name="discount_amount" class="java.math.BigDecimal"/>
+	<field name="total_amount" class="java.math.BigDecimal"/>
+	<field name="paid_amount" class="java.math.BigDecimal"/>
+	<field name="balance" class="java.math.BigDecimal"/>
+	<background splitType="Stretch"/>
+	<title height="62" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000101" x="0" y="4" width="440" height="28" forecolor="#006438" fontSize="20.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{COMPANY_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000102" x="0" y="34" width="440" height="18" forecolor="#4A5568" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{COMPANY_ADDRESS} + "  |  Tel: " + $P{COMPANY_CONTACT}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="118" splitType="Stretch">
+		<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000201" x="100" y="0" width="240" height="22" fontSize="14.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[HIRE & RENTAL INVOICE]]></text>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000202" x="0" y="26" width="220" height="16" fontSize="9.5" bold="true">
+			<expression><![CDATA["Invoice No: " + $F{invoice_id} + " (" + $F{agreement_id} + ")"]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000203" x="220" y="26" width="220" height="16" fontSize="9.5" hTextAlign="Right">
+			<expression><![CDATA["Issued: " + $F{issue_date}]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000204" x="0" y="44" width="260" height="16" fontSize="9.0">
+			<expression><![CDATA["Customer: " + $F{customer_name} + " (" + $F{customer_phone} + ")"]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000205" x="260" y="44" width="180" height="16" fontSize="9.0" hTextAlign="Right">
+			<expression><![CDATA["NIC/PP: " + $F{customer_nic}]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000206" x="0" y="62" width="280" height="16" fontSize="9.0">
+			<expression><![CDATA["Vehicle: " + $F{vehicle_info}]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000207" x="280" y="62" width="160" height="16" fontSize="9.0" hTextAlign="Right">
+			<expression><![CDATA["Driver: " + $F{driver_name}]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000208" x="0" y="80" width="440" height="16" fontSize="9.0">
+			<expression><![CDATA["Trip: " + $F{pickup_dt} + "  to  " + $F{return_dt} + "  (Booking: " + $F{booking_id} + ")"]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000209" x="0" y="98" width="440" height="16" fontSize="9.0" bold="true">
+			<expression><![CDATA["Meter: " + $F{start_meter} + " km -> " + $F{end_meter} + " km  |  Distance: " + $F{km_driven} + " km  |  Extra Hrs: " + $F{extra_hours}]]></expression>
+		</element>
+	</pageHeader>
+	<detail>
+		<band height="286" splitType="Stretch">
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000301" mode="Opaque" x="0" y="0" width="280" height="24" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ CHARGE DESCRIPTION]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000302" mode="Opaque" x="280" y="0" width="160" height="24" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<text><![CDATA[AMOUNT ]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000401" x="0" y="24" width="280" height="24" fontSize="9.5" vTextAlign="Middle">
+				<text><![CDATA[ Base Vehicle Rental (Daily Rate)]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000402" x="280" y="24" width="160" height="24" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{rental_charge}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000403" x="0" y="48" width="280" height="24" fontSize="9.5" vTextAlign="Middle">
+				<text><![CDATA[ Distance Charge (Per-KM)]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000404" x="280" y="48" width="160" height="24" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{distance_charge}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000405" x="0" y="72" width="280" height="24" fontSize="9.5" vTextAlign="Middle">
+				<text><![CDATA[ Driver Daily Charge]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000406" x="280" y="72" width="160" height="24" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{driver_charge}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000407" x="0" y="96" width="280" height="24" fontSize="9.5" vTextAlign="Middle">
+				<text><![CDATA[ Extra Hours Charge]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000408" x="280" y="96" width="160" height="24" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{extra_hour_charge}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000409" x="0" y="120" width="280" height="24" fontSize="9.5" vTextAlign="Middle">
+				<text><![CDATA[ Extra Charges (Tolls / Waiting)]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000410" x="280" y="120" width="160" height="24" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{extra_charges}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000411" x="0" y="144" width="280" height="24" fontSize="9.5" vTextAlign="Middle">
+				<text><![CDATA[ Damage Charges]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000412" x="280" y="144" width="160" height="24" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{damage_charge}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000413" x="0" y="168" width="280" height="24" fontSize="9.5" vTextAlign="Middle">
+				<text><![CDATA[ Discount]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000414" x="280" y="168" width="160" height="24" forecolor="#B83232" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA["- " + $P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{discount_amount}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000415" mode="Opaque" x="0" y="196" width="280" height="28" forecolor="#006438" backcolor="#DDF5E9" fontSize="10.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ NET TOTAL AMOUNT]]></text>
+				<box><pen lineWidth="0.75" lineColor="#006438"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000416" mode="Opaque" x="280" y="196" width="160" height="28" forecolor="#006438" backcolor="#DDF5E9" fontSize="10.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{total_amount}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#006438"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000417" x="0" y="224" width="280" height="24" fontSize="9.5" vTextAlign="Middle">
+				<text><![CDATA[ Total Paid (Advance / Deposit / Final)]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000418" x="280" y="224" width="160" height="24" fontSize="9.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{paid_amount}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2001-4000-8000-000000000419" x="0" y="248" width="280" height="26" fontSize="10.0" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ BALANCE DUE]]></text>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000420" x="280" y="248" width="160" height="26" forecolor="#14558A" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA[$P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{balance}) + " "]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="46" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2001-4000-8000-000000000501" x="0" y="10" width="440" height="22" forecolor="#4A5568" fontSize="9.5" italic="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{INVOICE_FOOTER}]]></expression>
+		</element>
+	</pageFooter>
+</jasperReport>

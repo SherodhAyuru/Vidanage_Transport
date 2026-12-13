@@ -1,0 +1,85 @@
+<!-- Created with JasperReports 7.0.3 -->
+<jasperReport name="booking_report" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b1b2c3d4-2003-4000-8000-000000000001">
+	<parameter name="COMPANY_NAME" class="java.lang.String"><defaultValueExpression><![CDATA["Vidanage Transport"]]></defaultValueExpression></parameter>
+	<parameter name="COMPANY_ADDRESS" class="java.lang.String"><defaultValueExpression><![CDATA["Maharagama, Colombo"]]></defaultValueExpression></parameter>
+	<parameter name="COMPANY_CONTACT" class="java.lang.String"><defaultValueExpression><![CDATA["011-2854120"]]></defaultValueExpression></parameter>
+	<parameter name="DATE_RANGE" class="java.lang.String"><defaultValueExpression><![CDATA["All Dates"]]></defaultValueExpression></parameter>
+	<parameter name="CURRENCY" class="java.lang.String"><defaultValueExpression><![CDATA["Rs."]]></defaultValueExpression></parameter>
+	<parameter name="FROM_DATE" class="java.sql.Date"><defaultValueExpression><![CDATA[java.sql.Date.valueOf("2020-01-01")]]></defaultValueExpression></parameter>
+	<parameter name="TO_DATE" class="java.sql.Date"><defaultValueExpression><![CDATA[java.sql.Date.valueOf("2030-12-31")]]></defaultValueExpression></parameter>
+	<query language="sql"><![CDATA[
+		SELECT b.booking_id,
+		       DATE_FORMAT(b.pickup_datetime, '%Y-%m-%d') AS pickup_dt,
+		       DATE_FORMAT(b.return_datetime, '%Y-%m-%d') AS return_dt,
+		       c.name AS customer_name,
+		       v.reg_number,
+		       COALESCE(d.name, 'Self-Drive') AS driver_name,
+		       b.advance_amount,
+		       b.status
+		FROM bookings b
+		JOIN customers c ON b.customer_id = c.customer_id
+		JOIN vehicles v ON b.vehicle_id = v.vehicle_id
+		LEFT JOIN drivers d ON b.driver_id = d.driver_id
+		WHERE DATE(b.pickup_datetime) BETWEEN $P{FROM_DATE} AND $P{TO_DATE}
+		ORDER BY b.pickup_datetime DESC
+	]]></query>
+	<field name="booking_id" class="java.lang.String"/>
+	<field name="pickup_dt" class="java.lang.String"/>
+	<field name="return_dt" class="java.lang.String"/>
+	<field name="customer_name" class="java.lang.String"/>
+	<field name="reg_number" class="java.lang.String"/>
+	<field name="driver_name" class="java.lang.String"/>
+	<field name="advance_amount" class="java.math.BigDecimal"/>
+	<field name="status" class="java.lang.String"/>
+	<variable name="SUM_ADVANCE" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{advance_amount}]]></expression>
+	</variable>
+	<title height="66" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000101" x="0" y="6" width="555" height="32" forecolor="#1B8A3D" fontSize="21.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{COMPANY_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000102" x="0" y="40" width="555" height="18" forecolor="#4A5568" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{COMPANY_ADDRESS} + "  |  Tel: " + $P{COMPANY_CONTACT}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="44" splitType="Stretch">
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000201" x="147" y="2" width="260" height="22" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Booking Schedule Report]]></text>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000202" x="0" y="25" width="555" height="16" forecolor="#4A5568" fontSize="9.5" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA["Period: " + $P{DATE_RANGE}]]></expression>
+		</element>
+	</pageHeader>
+	<columnHeader height="28" splitType="Stretch">
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000301" mode="Opaque" x="0" y="0" width="52" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[ID]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000302" mode="Opaque" x="52" y="0" width="68" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[PICKUP]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000303" mode="Opaque" x="120" y="0" width="68" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[RETURN]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000304" mode="Opaque" x="188" y="0" width="110" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[CUSTOMER]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000305" mode="Opaque" x="298" y="0" width="75" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[VEHICLE]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000306" mode="Opaque" x="373" y="0" width="72" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[DRIVER]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000307" mode="Opaque" x="445" y="0" width="55" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[ADVANCE]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2003-4000-8000-000000000308" mode="Opaque" x="500" y="0" width="55" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[STATUS]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+	</columnHeader>
+	<detail>
+		<band height="24" splitType="Stretch">
+			<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000401" x="0" y="0" width="52" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{booking_id}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000402" x="52" y="0" width="68" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{pickup_dt}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000403" x="120" y="0" width="68" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{return_dt}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000404" x="188" y="0" width="110" height="24" fontSize="8.5" vTextAlign="Middle"><expression><![CDATA[" " + $F{customer_name}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000405" x="298" y="0" width="75" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{reg_number}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000406" x="373" y="0" width="72" height="24" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{driver_name}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000407" x="445" y="0" width="55" height="24" fontSize="8.5" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$F{advance_amount}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000408" x="500" y="0" width="55" height="24" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{status}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+		</band>
+	</detail>
+	<summary height="38" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000601" mode="Opaque" x="0" y="6" width="275" height="28" backcolor="#DDF5E9" fontSize="10.0" bold="true" vTextAlign="Middle">
+			<expression><![CDATA[" Total Bookings: " + $V{REPORT_COUNT}]]></expression>
+			<box><pen lineWidth="0.75" lineColor="#006438"/></box>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2003-4000-8000-000000000602" mode="Opaque" x="275" y="6" width="280" height="28" forecolor="#006438" backcolor="#DDF5E9" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA["Total Advances: " + $P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($V{SUM_ADVANCE} == null ? java.math.BigDecimal.ZERO : $V{SUM_ADVANCE}) + " "]]></expression>
+			<box><pen lineWidth="0.75" lineColor="#006438"/></box>
+		</element>
+	</summary>
+</jasperReport>

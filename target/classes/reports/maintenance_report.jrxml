@@ -1,0 +1,65 @@
+<!-- Created with JasperReports 7.0.3 -->
+<jasperReport name="maintenance_report" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b1b2c3d4-2007-4000-8000-000000000001">
+	<parameter name="COMPANY_NAME" class="java.lang.String"><defaultValueExpression><![CDATA["Vidanage Transport"]]></defaultValueExpression></parameter>
+	<parameter name="COMPANY_ADDRESS" class="java.lang.String"><defaultValueExpression><![CDATA["Maharagama, Colombo"]]></defaultValueExpression></parameter>
+	<parameter name="COMPANY_CONTACT" class="java.lang.String"><defaultValueExpression><![CDATA["011-2854120"]]></defaultValueExpression></parameter>
+	<parameter name="DATE_RANGE" class="java.lang.String"><defaultValueExpression><![CDATA["All Dates"]]></defaultValueExpression></parameter>
+	<parameter name="CURRENCY" class="java.lang.String"><defaultValueExpression><![CDATA["Rs."]]></defaultValueExpression></parameter>
+	<parameter name="FROM_DATE" class="java.sql.Date"><defaultValueExpression><![CDATA[java.sql.Date.valueOf("2020-01-01")]]></defaultValueExpression></parameter>
+	<parameter name="TO_DATE" class="java.sql.Date"><defaultValueExpression><![CDATA[java.sql.Date.valueOf("2030-12-31")]]></defaultValueExpression></parameter>
+	<query language="sql"><![CDATA[
+		SELECT CONCAT('MNT-', m.maintenance_id) AS ref_no,
+		       DATE_FORMAT(m.service_date, '%Y-%m-%d') AS svc_date,
+		       CONCAT(v.reg_number, ' - ', v.make_model) AS vehicle_info,
+		       m.service_type,
+		       m.description,
+		       COALESCE(m.meter_reading, 0) AS meter_reading,
+		       m.status,
+		       m.cost
+		FROM maintenance m
+		JOIN vehicles v ON m.vehicle_id = v.vehicle_id
+		WHERE m.service_date BETWEEN $P{FROM_DATE} AND $P{TO_DATE}
+		ORDER BY m.service_date DESC
+	]]></query>
+	<field name="ref_no" class="java.lang.String"/>
+	<field name="svc_date" class="java.lang.String"/>
+	<field name="vehicle_info" class="java.lang.String"/>
+	<field name="service_type" class="java.lang.String"/>
+	<field name="description" class="java.lang.String"/>
+	<field name="meter_reading" class="java.lang.Integer"/>
+	<field name="status" class="java.lang.String"/>
+	<field name="cost" class="java.math.BigDecimal"/>
+	<variable name="SUM_COST" calculation="Sum" class="java.math.BigDecimal"><expression><![CDATA[$F{cost}]]></expression></variable>
+	<title height="66" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000101" x="0" y="6" width="555" height="32" forecolor="#1B8A3D" fontSize="21.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$P{COMPANY_NAME}]]></expression></element>
+		<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000102" x="0" y="40" width="555" height="18" forecolor="#4A5568" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$P{COMPANY_ADDRESS} + "  |  Tel: " + $P{COMPANY_CONTACT}]]></expression></element>
+	</title>
+	<pageHeader height="44" splitType="Stretch">
+		<element kind="staticText" uuid="b1b2c3d4-2007-4000-8000-000000000201" x="137" y="2" width="280" height="22" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Vehicle Maintenance Report]]></text></element>
+		<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000202" x="0" y="25" width="555" height="16" forecolor="#4A5568" fontSize="9.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA["Period: " + $P{DATE_RANGE}]]></expression></element>
+	</pageHeader>
+	<columnHeader height="28" splitType="Stretch">
+		<element kind="staticText" uuid="b1b2c3d4-2007-4000-8000-000000000301" mode="Opaque" x="0" y="0" width="52" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[REF]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2007-4000-8000-000000000302" mode="Opaque" x="52" y="0" width="68" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[DATE]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2007-4000-8000-000000000303" mode="Opaque" x="120" y="0" width="115" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[VEHICLE]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2007-4000-8000-000000000304" mode="Opaque" x="235" y="0" width="135" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[DESCRIPTION]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2007-4000-8000-000000000305" mode="Opaque" x="370" y="0" width="55" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[METER]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2007-4000-8000-000000000306" mode="Opaque" x="425" y="0" width="60" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[STATUS]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2007-4000-8000-000000000307" mode="Opaque" x="485" y="0" width="70" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[COST]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+	</columnHeader>
+	<detail>
+		<band height="24" splitType="Stretch">
+			<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000401" x="0" y="0" width="52" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{ref_no}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000402" x="52" y="0" width="68" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{svc_date}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000403" x="120" y="0" width="115" height="24" fontSize="8.0" vTextAlign="Middle"><expression><![CDATA[" " + $F{vehicle_info}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000404" x="235" y="0" width="135" height="24" fontSize="8.0" vTextAlign="Middle"><expression><![CDATA[" " + $F{description}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000405" x="370" y="0" width="55" height="24" fontSize="8.5" pattern="#,##0" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$F{meter_reading}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000406" x="425" y="0" width="60" height="24" fontSize="8.0" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{status}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000407" x="485" y="0" width="70" height="24" fontSize="8.5" bold="true" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$F{cost}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+		</band>
+	</detail>
+	<summary height="38" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000601" mode="Opaque" x="0" y="6" width="275" height="28" backcolor="#DDF5E9" fontSize="10.0" bold="true" vTextAlign="Middle"><expression><![CDATA[" Service Records: " + $V{REPORT_COUNT}]]></expression><box><pen lineWidth="0.75" lineColor="#006438"/></box></element>
+		<element kind="textField" uuid="b1b2c3d4-2007-4000-8000-000000000602" mode="Opaque" x="275" y="6" width="280" height="28" forecolor="#006438" backcolor="#DDF5E9" fontSize="10.0" bold="true" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA["Total Cost: " + $P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($V{SUM_COST} == null ? java.math.BigDecimal.ZERO : $V{SUM_COST}) + " "]]></expression><box><pen lineWidth="0.75" lineColor="#006438"/></box></element>
+	</summary>
+</jasperReport>

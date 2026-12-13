@@ -1,0 +1,73 @@
+<!-- Created with JasperReports 7.0.3 -->
+<jasperReport name="income_report" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b1b2c3d4-2004-4000-8000-000000000001">
+	<parameter name="COMPANY_NAME" class="java.lang.String"><defaultValueExpression><![CDATA["Vidanage Transport"]]></defaultValueExpression></parameter>
+	<parameter name="COMPANY_ADDRESS" class="java.lang.String"><defaultValueExpression><![CDATA["Maharagama, Colombo"]]></defaultValueExpression></parameter>
+	<parameter name="COMPANY_CONTACT" class="java.lang.String"><defaultValueExpression><![CDATA["011-2854120"]]></defaultValueExpression></parameter>
+	<parameter name="DATE_RANGE" class="java.lang.String"><defaultValueExpression><![CDATA["All Dates"]]></defaultValueExpression></parameter>
+	<parameter name="CURRENCY" class="java.lang.String"><defaultValueExpression><![CDATA["Rs."]]></defaultValueExpression></parameter>
+	<parameter name="FROM_DATE" class="java.sql.Date"><defaultValueExpression><![CDATA[java.sql.Date.valueOf("2020-01-01")]]></defaultValueExpression></parameter>
+	<parameter name="TO_DATE" class="java.sql.Date"><defaultValueExpression><![CDATA[java.sql.Date.valueOf("2030-12-31")]]></defaultValueExpression></parameter>
+	<query language="sql"><![CDATA[
+		SELECT i.invoice_id,
+		       DATE_FORMAT(i.issue_date, '%Y-%m-%d') AS issue_dt,
+		       c.name AS customer_name,
+		       v.reg_number,
+		       GREATEST(0, COALESCE(h.end_meter - h.start_meter, 0)) AS km_driven,
+		       i.total_amount,
+		       i.paid_amount,
+		       i.balance
+		FROM invoices i
+		JOIN hire_agreements h ON i.agreement_id = h.agreement_id
+		JOIN bookings b ON h.booking_id = b.booking_id
+		JOIN customers c ON b.customer_id = c.customer_id
+		JOIN vehicles v ON b.vehicle_id = v.vehicle_id
+		WHERE DATE(i.issue_date) BETWEEN $P{FROM_DATE} AND $P{TO_DATE}
+		ORDER BY i.issue_date DESC
+	]]></query>
+	<field name="invoice_id" class="java.lang.String"/>
+	<field name="issue_dt" class="java.lang.String"/>
+	<field name="customer_name" class="java.lang.String"/>
+	<field name="reg_number" class="java.lang.String"/>
+	<field name="km_driven" class="java.lang.Long"/>
+	<field name="total_amount" class="java.math.BigDecimal"/>
+	<field name="paid_amount" class="java.math.BigDecimal"/>
+	<field name="balance" class="java.math.BigDecimal"/>
+	<variable name="SUM_TOTAL" calculation="Sum" class="java.math.BigDecimal"><expression><![CDATA[$F{total_amount}]]></expression></variable>
+	<variable name="SUM_PAID" calculation="Sum" class="java.math.BigDecimal"><expression><![CDATA[$F{paid_amount}]]></expression></variable>
+	<variable name="SUM_BAL" calculation="Sum" class="java.math.BigDecimal"><expression><![CDATA[$F{balance}]]></expression></variable>
+	<title height="66" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000101" x="0" y="6" width="555" height="32" forecolor="#1B8A3D" fontSize="21.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$P{COMPANY_NAME}]]></expression></element>
+		<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000102" x="0" y="40" width="555" height="18" forecolor="#4A5568" fontSize="10.0" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$P{COMPANY_ADDRESS} + "  |  Tel: " + $P{COMPANY_CONTACT}]]></expression></element>
+	</title>
+	<pageHeader height="44" splitType="Stretch">
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000201" x="147" y="2" width="260" height="22" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[Hire Income Report]]></text></element>
+		<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000202" x="0" y="25" width="555" height="16" forecolor="#4A5568" fontSize="9.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA["Period: " + $P{DATE_RANGE}]]></expression></element>
+	</pageHeader>
+	<columnHeader height="28" splitType="Stretch">
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000301" mode="Opaque" x="0" y="0" width="58" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[INVOICE]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000302" mode="Opaque" x="58" y="0" width="70" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[DATE]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000303" mode="Opaque" x="128" y="0" width="120" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[CUSTOMER]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000304" mode="Opaque" x="248" y="0" width="77" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[VEHICLE]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000305" mode="Opaque" x="325" y="0" width="40" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[KM]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000306" mode="Opaque" x="365" y="0" width="65" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[TOTAL]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000307" mode="Opaque" x="430" y="0" width="65" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[PAID]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+		<element kind="staticText" uuid="b1b2c3d4-2004-4000-8000-000000000308" mode="Opaque" x="495" y="0" width="60" height="28" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.0" bold="true" hTextAlign="Center" vTextAlign="Middle"><text><![CDATA[BAL.]]></text><box><pen lineWidth="0.75" lineColor="#004D2B"/></box></element>
+	</columnHeader>
+	<detail>
+		<band height="24" splitType="Stretch">
+			<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000401" x="0" y="0" width="58" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{invoice_id}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000402" x="58" y="0" width="70" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{issue_dt}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000403" x="128" y="0" width="120" height="24" fontSize="8.5" vTextAlign="Middle"><expression><![CDATA[" " + $F{customer_name}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000404" x="248" y="0" width="77" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{reg_number}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000405" x="325" y="0" width="40" height="24" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle"><expression><![CDATA[$F{km_driven}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000406" x="365" y="0" width="65" height="24" fontSize="8.5" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$F{total_amount}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000407" x="430" y="0" width="65" height="24" fontSize="8.5" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$F{paid_amount}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+			<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000408" x="495" y="0" width="60" height="24" fontSize="8.5" pattern="#,##0.00" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA[$F{balance}]]></expression><box><pen lineWidth="0.75" lineColor="#94A3B8"/></box></element>
+		</band>
+	</detail>
+	<summary height="38" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000601" mode="Opaque" x="0" y="6" width="165" height="28" backcolor="#DDF5E9" fontSize="9.5" bold="true" vTextAlign="Middle"><expression><![CDATA[" Invoices: " + $V{REPORT_COUNT}]]></expression><box><pen lineWidth="0.75" lineColor="#006438"/></box></element>
+		<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000602" mode="Opaque" x="165" y="6" width="195" height="28" backcolor="#DDF5E9" fontSize="9.5" bold="true" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA["Billed: " + $P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($V{SUM_TOTAL} == null ? java.math.BigDecimal.ZERO : $V{SUM_TOTAL}) + " "]]></expression><box><pen lineWidth="0.75" lineColor="#006438"/></box></element>
+		<element kind="textField" uuid="b1b2c3d4-2004-4000-8000-000000000603" mode="Opaque" x="360" y="6" width="195" height="28" forecolor="#006438" backcolor="#DDF5E9" fontSize="9.5" bold="true" hTextAlign="Right" vTextAlign="Middle"><expression><![CDATA["Collected: " + $P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($V{SUM_PAID} == null ? java.math.BigDecimal.ZERO : $V{SUM_PAID}) + " "]]></expression><box><pen lineWidth="0.75" lineColor="#006438"/></box></element>
+	</summary>
+</jasperReport>

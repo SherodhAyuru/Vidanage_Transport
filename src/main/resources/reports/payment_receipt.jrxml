@@ -1,0 +1,145 @@
+<!-- Created with JasperReports 7.0.3 -->
+<jasperReport name="payment_receipt" language="java" pageWidth="420" pageHeight="480" columnWidth="380" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b1b2c3d4-2002-4000-8000-000000000001">
+	<parameter name="PAYMENT_ID" class="java.lang.String">
+		<defaultValueExpression><![CDATA["PAY001"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="COMPANY_NAME" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Vidanage Transport"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="COMPANY_ADDRESS" class="java.lang.String">
+		<defaultValueExpression><![CDATA["No. 88, High Level Road, Maharagama, Colombo"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="COMPANY_CONTACT" class="java.lang.String">
+		<defaultValueExpression><![CDATA["011-2854120"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="INVOICE_FOOTER" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Thank you for travelling with Vidanage Transport!"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="CURRENCY" class="java.lang.String">
+		<defaultValueExpression><![CDATA["Rs."]]></defaultValueExpression>
+	</parameter>
+	<query language="sql"><![CDATA[
+		SELECT p.payment_id,
+		       DATE_FORMAT(p.payment_date, '%Y-%m-%d %H:%i') AS payment_date,
+		       p.booking_id,
+		       c.name AS customer_name,
+		       c.phone AS customer_phone,
+		       CONCAT(v.reg_number, ' - ', v.make_model) AS vehicle_label,
+		       p.payment_type,
+		       p.method,
+		       p.amount,
+		       COALESCE(u.username, '-') AS processed_by,
+		       COALESCE(NULLIF(p.reference_note, ''), '-') AS reference_note
+		FROM payments p
+		JOIN bookings b ON p.booking_id = b.booking_id
+		JOIN customers c ON b.customer_id = c.customer_id
+		JOIN vehicles v ON b.vehicle_id = v.vehicle_id
+		LEFT JOIN users u ON p.user_id = u.user_id
+		WHERE p.payment_id = $P{PAYMENT_ID}
+	]]></query>
+	<field name="payment_id" class="java.lang.String"/>
+	<field name="payment_date" class="java.lang.String"/>
+	<field name="booking_id" class="java.lang.String"/>
+	<field name="customer_name" class="java.lang.String"/>
+	<field name="customer_phone" class="java.lang.String"/>
+	<field name="vehicle_label" class="java.lang.String"/>
+	<field name="payment_type" class="java.lang.String"/>
+	<field name="method" class="java.lang.String"/>
+	<field name="amount" class="java.math.BigDecimal"/>
+	<field name="processed_by" class="java.lang.String"/>
+	<field name="reference_note" class="java.lang.String"/>
+	<background splitType="Stretch"/>
+	<title height="60" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000101" x="0" y="4" width="380" height="28" forecolor="#006438" fontSize="18.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{COMPANY_NAME}]]></expression>
+		</element>
+		<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000102" x="0" y="34" width="380" height="18" forecolor="#4A5568" fontSize="9.0" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{COMPANY_ADDRESS} + "  |  Tel: " + $P{COMPANY_CONTACT}]]></expression>
+		</element>
+	</title>
+	<pageHeader height="32" splitType="Stretch">
+		<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000201" x="40" y="2" width="300" height="24" fontSize="14.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Payment Receipt]]></text>
+		</element>
+	</pageHeader>
+	<detail>
+		<band height="234" splitType="Stretch">
+			<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000401" mode="Opaque" x="0" y="0" width="130" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ Receipt No]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000402" x="130" y="0" width="250" height="26" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{payment_id}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000403" mode="Opaque" x="0" y="26" width="130" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ Date]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000404" x="130" y="26" width="250" height="26" fontSize="9.5" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{payment_date}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000405" mode="Opaque" x="0" y="52" width="130" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ Booking Ref]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000406" x="130" y="52" width="250" height="26" fontSize="9.5" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{booking_id} + " (" + $F{vehicle_label} + ")"]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000407" mode="Opaque" x="0" y="78" width="130" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ Customer]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000408" x="130" y="78" width="250" height="26" fontSize="9.5" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{customer_name} + " (" + $F{customer_phone} + ")"]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000409" mode="Opaque" x="0" y="104" width="130" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ Type / Method]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000410" x="130" y="104" width="250" height="26" fontSize="9.5" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{payment_type} + "  |  " + $F{method}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000411" mode="Opaque" x="0" y="130" width="130" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ Amount]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000412" x="130" y="130" width="250" height="26" forecolor="#006438" fontSize="10.5" bold="true" vTextAlign="Middle">
+				<expression><![CDATA[" " + $P{CURRENCY} + " " + new java.text.DecimalFormat("#,##0.00").format($F{amount})]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000413" mode="Opaque" x="0" y="156" width="130" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ Processed By]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000414" x="130" y="156" width="250" height="26" fontSize="9.5" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{processed_by}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+
+			<element kind="staticText" uuid="b1b2c3d4-2002-4000-8000-000000000415" mode="Opaque" x="0" y="182" width="130" height="26" forecolor="#FFFFFF" backcolor="#006438" fontSize="9.5" bold="true" vTextAlign="Middle">
+				<text><![CDATA[ Notes]]></text>
+				<box><pen lineWidth="0.75" lineColor="#004D2B"/></box>
+			</element>
+			<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000416" x="130" y="182" width="250" height="26" fontSize="9.5" vTextAlign="Middle">
+				<expression><![CDATA[" " + $F{reference_note}]]></expression>
+				<box><pen lineWidth="0.75" lineColor="#94A3B8"/></box>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="40" splitType="Stretch">
+		<element kind="textField" uuid="b1b2c3d4-2002-4000-8000-000000000501" x="0" y="8" width="380" height="20" forecolor="#4A5568" fontSize="9.0" italic="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$P{INVOICE_FOOTER}]]></expression>
+		</element>
+	</pageFooter>
+</jasperReport>

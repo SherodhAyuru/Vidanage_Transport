@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<AnchorPane prefHeight="660.0" prefWidth="920.0" style="-fx-background-color: #f0faf5;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="lk.ijse.vidanage_transport.controller.MaintenanceController">
+   <children>
+      <VBox spacing="10.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <children>
+            <HBox alignment="CENTER_LEFT" minHeight="55.0" prefHeight="55.0" style="-fx-background-color: #006438; -fx-background-radius: 0 0 15 15;">
+               <padding><Insets left="20.0" right="28.0" /></padding>
+               <children>
+                  <VBox spacing="2.0">
+                     <children>
+                        <Label style="-fx-text-fill: white; -fx-font-size: 22px; -fx-font-weight: bold;" text="🔧  Maintenance &amp; Expiry Alerts" />
+                        <Label style="-fx-text-fill: white; -fx-font-size: 12px;" text="Track services, repairs and monitor expiring insurance, revenue &amp; driver licences" />
+                     </children>
+                  </VBox>
+                  <Region HBox.hgrow="ALWAYS" />
+                  <VBox spacing="2.0">
+                     <children>
+                        <Label style="-fx-text-fill: white; -fx-font-size: 12px;" text="Active Alerts" />
+                        <Label fx:id="lblAlertTotal" style="-fx-text-fill: #FECACA; -fx-font-size: 18px; -fx-font-weight: bold;" text="0" />
+                     </children>
+                  </VBox>
+                  <Region minWidth="20.0" prefWidth="36.0" />
+                  <VBox spacing="2.0">
+                     <children>
+                        <Label style="-fx-text-fill: white; -fx-font-size: 12px;" text="📅  Date" />
+                        <Label fx:id="lblDate" style="-fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;" text="13 Dec 2026" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+
+            <TabPane tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+               <VBox.margin><Insets left="10.0" right="10.0" /></VBox.margin>
+               <tabs>
+                  <!-- TAB 1: ALERTS -->
+                  <Tab text="Due Services &amp; Document Expiry Alerts">
+                     <content>
+                        <VBox spacing="10.0" style="-fx-padding: 10 0 0 0;">
+                           <children>
+                              <VBox style="-fx-background-color: white; -fx-border-color: #b7d9c5; -fx-border-radius: 10; -fx-background-radius: 10;" VBox.vgrow="ALWAYS">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" minHeight="38.0" prefHeight="38.0" spacing="10.0" style="-fx-background-color: #006438; -fx-background-radius: 10 10 0 0;">
+                                       <padding><Insets left="14.0" right="14.0" /></padding>
+                                       <children>
+                                          <Label style="-fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;" text="⚠  Service, Insurance &amp; Licence Renewal Alerts" />
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <Button onAction="#clickRefreshAlerts" prefHeight="26.0" style="-fx-background-color: #32B84A; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;" text="🔄 Refresh Alerts" />
+                                       </children>
+                                    </HBox>
+                                    <TableView fx:id="tblAlerts" VBox.vgrow="ALWAYS">
+                                       <VBox.margin><Insets bottom="6.0" left="6.0" right="6.0" top="6.0" /></VBox.margin>
+                                       <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY" /></columnResizePolicy>
+                                       <columns>
+                                          <TableColumn fx:id="colAlertCat" prefWidth="85.0" text="Category" />
+                                          <TableColumn fx:id="colAlertTarget" prefWidth="210.0" text="Vehicle / Driver" />
+                                          <TableColumn fx:id="colAlertType" prefWidth="155.0" text="Alert Type" />
+                                          <TableColumn fx:id="colAlertDue" prefWidth="230.0" text="Due Details" />
+                                          <TableColumn fx:id="colAlertSeverity" prefWidth="120.0" text="Severity" />
+                                       </columns>
+                                    </TableView>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                     </content>
+                  </Tab>
+
+                  <!-- TAB 2: MAINTENANCE LOG -->
+                  <Tab text="Services &amp; Repairs Log">
+                     <content>
+                        <HBox spacing="10.0" style="-fx-padding: 10 0 0 0;">
+                           <children>
+                              <VBox minWidth="345.0" prefWidth="345.0" style="-fx-background-color: white; -fx-border-color: #b7d9c5; -fx-border-radius: 10; -fx-background-radius: 10;">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" minHeight="38.0" prefHeight="38.0" style="-fx-background-color: #006438; -fx-background-radius: 10 10 0 0;">
+                                       <padding><Insets left="14.0" /></padding>
+                                       <children><Label style="-fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;" text="✚  Service / Repair Entry" /></children>
+                                    </HBox>
+                                    <GridPane hgap="8.0" vgap="9.0">
+                                       <padding><Insets bottom="10.0" left="12.0" right="12.0" top="12.0" /></padding>
+                                       <columnConstraints>
+                                          <ColumnConstraints minWidth="112.0" prefWidth="115.0" />
+                                          <ColumnConstraints hgrow="ALWAYS" minWidth="105.0" />
+                                       </columnConstraints>
+                                       <children>
+                                          <Label text="Record ID :" GridPane.rowIndex="0" />
+                                          <TextField fx:id="txtMaintId" editable="false" promptText="Auto" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+                                          <Label text="Vehicle :" GridPane.rowIndex="1" />
+                                          <ComboBox fx:id="cmbVehicle" maxWidth="Infinity" promptText="Select Vehicle" GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                                          <Label text="Service Date :" GridPane.rowIndex="2" />
+                                          <DatePicker fx:id="dpServiceDate" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+
+                                          <Label text="Service Type :" GridPane.rowIndex="3" />
+                                          <ComboBox fx:id="cmbServiceType" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                                          <Label text="Description :" GridPane.rowIndex="4" />
+                                          <TextField fx:id="txtDescription" promptText="Oil change, brake pads..." GridPane.columnIndex="1" GridPane.rowIndex="4" />
+
+                                          <Label text="Meter (km) :" GridPane.rowIndex="5" />
+                                          <TextField fx:id="txtMeterReading" promptText="Current km" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+
+                                          <Label text="Cost (Rs.) :" GridPane.rowIndex="6" />
+                                          <TextField fx:id="txtCost" promptText="0.00" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+
+                                          <Label text="Next Svc Date :" GridPane.rowIndex="7" />
+                                          <DatePicker fx:id="dpNextServiceDate" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="7" />
+
+                                          <Label text="Next Svc Meter :" GridPane.rowIndex="8" />
+                                          <TextField fx:id="txtNextServiceMeter" promptText="Optional (km)" GridPane.columnIndex="1" GridPane.rowIndex="8" />
+
+                                          <Label text="Status :" GridPane.rowIndex="9" />
+                                          <ComboBox fx:id="cmbStatus" maxWidth="Infinity" GridPane.columnIndex="1" GridPane.rowIndex="9" />
+                                       </children>
+                                    </GridPane>
+                                    <Region VBox.vgrow="ALWAYS" />
+                                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                                       <padding><Insets bottom="10.0" left="10.0" right="10.0" top="4.0" /></padding>
+                                       <children>
+                                          <Button fx:id="btnAddMaint" onAction="#clickAddMaintenance" prefHeight="30.0" prefWidth="88.0" style="-fx-background-color: #20a44b; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 7;" text="➕ Save" />
+                                          <Button fx:id="btnUpdateMaint" onAction="#clickUpdateMaintenance" prefHeight="30.0" prefWidth="92.0" style="-fx-background-color: #168bd0; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 7;" text="🔄 Update" />
+                                          <Button onAction="#clickClearMaint" prefHeight="30.0" prefWidth="70.0" style="-fx-background-color: #707780; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 7;" text="Clear" />
+                                       </children>
+                                    </HBox>
+                                 </children>
+                              </VBox>
+
+                              <VBox style="-fx-background-color: white; -fx-border-color: #b7d9c5; -fx-border-radius: 10; -fx-background-radius: 10;" HBox.hgrow="ALWAYS">
+                                 <children>
+                                    <HBox alignment="CENTER_LEFT" minHeight="38.0" prefHeight="38.0" spacing="10.0" style="-fx-background-color: #006438; -fx-background-radius: 10 10 0 0;">
+                                       <padding><Insets left="14.0" right="12.0" /></padding>
+                                       <children>
+                                          <Label style="-fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold;" text="☷  Service History" />
+                                          <Region HBox.hgrow="ALWAYS" />
+                                          <TextField fx:id="txtSearchMaint" prefHeight="26.0" prefWidth="170.0" promptText="Search vehicle or work..." />
+                                          <Button onAction="#clickSearchMaint" prefHeight="26.0" style="-fx-background-color: #32B84A; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 6;" text="Go" />
+                                       </children>
+                                    </HBox>
+                                    <TableView fx:id="tblMaintenance" VBox.vgrow="ALWAYS">
+                                       <VBox.margin><Insets bottom="5.0" left="5.0" right="5.0" top="5.0" /></VBox.margin>
+                                       <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY" /></columnResizePolicy>
+                                       <columns>
+                                          <TableColumn fx:id="colMId" prefWidth="45.0" text="ID" />
+                                          <TableColumn fx:id="colMVeh" prefWidth="115.0" text="Vehicle" />
+                                          <TableColumn fx:id="colMDate" prefWidth="82.0" text="Date" />
+                                          <TableColumn fx:id="colMType" prefWidth="95.0" text="Type" />
+                                          <TableColumn fx:id="colMDesc" prefWidth="135.0" text="Description" />
+                                          <TableColumn fx:id="colMCost" prefWidth="78.0" text="Cost" />
+                                          <TableColumn fx:id="colMStatus" prefWidth="82.0" text="Status" />
+                                       </columns>
+                                    </TableView>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </HBox>
+                     </content>
+                  </Tab>
+               </tabs>
+            </TabPane>
+
+            <HBox alignment="CENTER" minHeight="42.0" prefHeight="42.0" style="-fx-background-color: #006438; -fx-background-radius: 10;">
+               <VBox.margin><Insets bottom="8.0" left="10.0" right="10.0" /></VBox.margin>
+               <children><Label style="-fx-text-fill: white; -fx-font-size: 13px; -fx-font-weight: bold;" text="VIDANAGE TRANSPORT  |  Preventive Maintenance &amp; Compliance Alerts" /></children>
+            </HBox>
+         </children>
+      </VBox>
+   </children>
+</AnchorPane>
